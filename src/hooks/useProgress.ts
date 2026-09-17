@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import type { CardProgress, ProgressStore, Rating } from "../types";
-import { loadProgress, saveProgress } from "../lib/storage";
+import { loadProgress, saveProgress, recordReview } from "../lib/storage";
 import { calculateNextReview } from "../lib/sm2";
 
 export function useProgress() {
@@ -21,6 +21,7 @@ export function useProgress() {
       const newProgress = { ...progress, [cardId]: updated };
       setProgress(newProgress);
       saveProgress(newProgress);
+      recordReview(rating);
       return updated;
     },
     [progress],

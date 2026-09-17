@@ -13,6 +13,7 @@ describe("useSettings", () => {
       defaultSessionSize: 20,
       showSwipeAssist: true,
       showFurigana: false,
+      dailyGoal: 20,
     });
   });
 

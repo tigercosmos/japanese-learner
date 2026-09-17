@@ -145,6 +145,63 @@ export interface ProgressStore {
   [cardId: string]: CardProgress;
 }
 
+// ========== Activity Log (daily review counts) ==========
+
+export interface DayActivity {
+  reviews: number;
+  good: number;
+  hard: number;
+  again: number;
+}
+
+/** Keyed by local date "YYYY-MM-DD" */
+export interface ActivityStore {
+  [date: string]: DayActivity;
+}
+
+/** Mastery thresholds (percent) that trigger a milestone celebration */
+export const MASTERY_MILESTONES = [25, 50, 75, 100] as const;
+
+/** One dataset to study next in a chained session (今日複習 / 弱點複習) */
+export interface QueueEntry {
+  datasetId: string;
+  /** When set, only these cards are studied (weak-spot review); otherwise all due cards */
+  cardIds?: string[];
+}
+
+export type SessionFlow = "today" | "weak" | "daily-learn";
+
+// ========== Daily Learn (主動學習) ==========
+
+export interface CardRef {
+  datasetId: string;
+  cardId: string;
+}
+
+export interface DailyLearnRound {
+  vocab: CardRef[];
+  grammar: CardRef[];
+  /** Set once the user has browsed every card in the round */
+  completed: boolean;
+}
+
+export interface DailyLearnConfig {
+  /** Dataset levels to draw new cards from, e.g. ["N5", "N4"]; empty = not configured */
+  levels: string[];
+  vocabPerRound: number;
+  grammarPerRound: number;
+}
+
+export interface DailyLearnStore {
+  config: DailyLearnConfig;
+  /** Rounds per local date "YYYY-MM-DD" */
+  days: { [date: string]: DailyLearnRound[] };
+  /** "datasetId/cardId" of every card ever assigned to a round, so it is never picked again */
+  assigned: string[];
+}
+
+export const DAILY_LEARN_DEFAULT_CONFIG: DailyLearnConfig = { levels: [], vocabPerRound: 10, grammarPerRound: 5 };
+
 export interface SessionResult {
   total: number;
   good: number;

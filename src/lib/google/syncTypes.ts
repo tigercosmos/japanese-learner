@@ -22,7 +22,7 @@ export interface SyncState {
 
 // ========== Data Keys ==========
 
-export type SyncDataKey = "progress" | "custom-data" | "settings" | "test-modes" | "study-plans";
+export type SyncDataKey = "progress" | "custom-data" | "settings" | "test-modes" | "study-plans" | "activity" | "daily-learn";
 
 export const SYNC_FILE_NAMES: Record<SyncDataKey, string> = {
   "progress": "progress.json",
@@ -30,6 +30,8 @@ export const SYNC_FILE_NAMES: Record<SyncDataKey, string> = {
   "settings": "settings.json",
   "test-modes": "test-modes.json",
   "study-plans": "study-plans.json",
+  "activity": "activity.json",
+  "daily-learn": "daily-learn.json",
 };
 
 // ========== Drive Types ==========

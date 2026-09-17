@@ -1,0 +1,67 @@
+import { test, expect } from "@playwright/test";
+
+test.describe("Daily learn (主動學習)", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+  });
+
+  test("requires a level before a round can start", async ({ page }) => {
+    await page.getByTestId("daily-learn-entry").click();
+    await expect(page).toHaveURL(/\/daily-learn$/);
+    await expect(page.getByText("請先選擇至少一個等級")).toBeVisible();
+    await expect(page.getByTestId("start-round")).toBeDisabled();
+
+    await page.getByTestId("level-chips").getByRole("button", { name: "T1" }).click();
+    await expect(page.getByTestId("remaining-count")).toContainText("單字 5 個 · 文法 4 個");
+    await expect(page.getByTestId("start-round")).toBeEnabled();
+  });
+
+  test("browses a round, tests it, and can start another round", async ({ page }) => {
+    await page.getByTestId("daily-learn-entry").click();
+    await page.getByTestId("level-chips").getByRole("button", { name: "T1" }).click();
+    // 5 vocab + 3 grammar per round → the fixtures (5 vocab, 4 grammar) give two rounds
+    await page.getByRole("button", { name: "5 個" }).first().click();
+    await page.getByRole("button", { name: "3 個" }).click();
+    await page.getByTestId("start-round").click();
+    await expect(page).toHaveURL(/\/daily-learn\/round\/0$/);
+    await expect(page.getByTestId("round-label")).toContainText("第 1 輪");
+    await expect(page.getByTestId("round-label")).toContainText("單字");
+
+    await expect(page.getByText("1 / 8")).toBeVisible();
+    for (let i = 0; i < 8; i++) {
+      await page.getByRole("button", { name: /下一張|完成/ }).click();
+    }
+    await expect(page.getByText("第 1 輪看完了！")).toBeVisible();
+
+    // Home reflects today's new cards
+    await page.goto("/");
+    await expect(page.getByTestId("daily-learn-entry")).toContainText("單字 5 · 文法 3 · 可再學一輪");
+
+    // Test the round: chained through datasets with the daily-learn flow label
+    await page.getByTestId("daily-learn-entry").click();
+    await page.getByTestId("round-list").getByText("第 1 輪").click();
+    for (let i = 0; i < 8; i++) {
+      await page.getByRole("button", { name: /下一張|完成/ }).click();
+    }
+    await page.getByTestId("test-round").click();
+    await expect(page).toHaveURL(/\/study\/[^/]+\/session$/);
+    await expect(page.getByTestId("flow-label")).toContainText("主動學習測驗");
+
+    // Another round picks only the remaining grammar card
+    await page.goto("/");
+    await page.getByTestId("daily-learn-entry").click();
+    await page.getByTestId("start-round").click();
+    await expect(page).toHaveURL(/\/daily-learn\/round\/1$/);
+    await expect(page.getByText("1 / 1")).toBeVisible();
+    await page.getByRole("button", { name: "完成" }).click();
+    await expect(page.getByText("第 2 輪看完了！")).toBeVisible();
+
+    // Nothing left after that
+    await page.getByTestId("another-round").click();
+    await expect(page).toHaveURL(/\/daily-learn$/);
+    await expect(page.getByTestId("start-round")).toBeDisabled();
+    await expect(page.getByTestId("start-round")).toContainText("都學過了");
+  });
+});

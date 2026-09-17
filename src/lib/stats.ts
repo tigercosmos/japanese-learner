@@ -93,3 +93,20 @@ export function getMultiModeDatasetStats(
 
   return { totalCards, learnedCards, dueCards, masteredCards, masteryPercent };
 }
+
+/**
+ * Stats for whichever key scheme a session uses: composite keys when several
+ * concrete modes are selected, plain card ids otherwise. Mirrors SetupPage.
+ */
+export function getStatsForModes(
+  data: DataItem[],
+  progress: ProgressStore,
+  modes: string | string[],
+  category: Category,
+): DatasetStats {
+  const arr = Array.isArray(modes) ? modes : [modes];
+  const isMultiMode = arr.length > 1 && !arr.includes("random");
+  return isMultiMode
+    ? getMultiModeDatasetStats(data, progress, arr as ConcreteTestMode[], category === "mix" ? "mix" : undefined)
+    : getDatasetStats(data, progress);
+}

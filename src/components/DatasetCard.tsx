@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import type { DatasetMeta } from "../types";
 import { categoryLabels, categoryColors } from "../lib/category";
 import StatsBar from "./StatsBar";
+import { getMilestoneBadge } from "../lib/milestones";
 
 interface DatasetCardProps {
   dataset: DatasetMeta;
@@ -9,6 +10,8 @@ interface DatasetCardProps {
 
 export default function DatasetCard({ dataset }: DatasetCardProps) {
   const navigate = useNavigate();
+  const masteryPct = dataset.totalCards > 0 ? Math.round((dataset.masteredCards / dataset.totalCards) * 100) : 0;
+  const badge = getMilestoneBadge(masteryPct);
 
   return (
     <button
@@ -27,7 +30,10 @@ export default function DatasetCard({ dataset }: DatasetCardProps) {
               {dataset.level}
             </span>
           </div>
-          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 truncate">{dataset.name}</h3>
+          <h3 className="text-base font-semibold text-gray-900 dark:text-gray-50 truncate">
+            {badge && <span className="mr-1" title={`熟練度 ${masteryPct}%`}>{badge}</span>}
+            {dataset.name}
+          </h3>
         </div>
         <div className="flex items-start gap-2 ml-4 shrink-0">
           <button

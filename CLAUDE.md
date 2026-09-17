@@ -37,20 +37,24 @@ Unit tests live alongside source in `src/**/*.test.ts(x)`. E2E tests are in `e2e
 - `/manage/:datasetId` → DatasetEditPage — list/manage items in a dataset
 - `/manage/:datasetId/item` → ItemEditPage — add new item
 - `/manage/:datasetId/item/:itemId` → ItemEditPage — edit existing item
-- `/settings` → SettingsPage — dark mode, swipe assist toggles
+- `/daily-learn` → DailyLearnPage — 主動學習: choose levels + per-round counts, start/continue rounds of new cards
+- `/daily-learn/round/:roundIndex` → DailyLearnRoundPage — browse one round, then test it or start another
+- `/stats` → StatsPage — streak, activity heatmap, per-dataset mastery
+- `/settings` → SettingsPage — dark mode, daily goal, swipe assist toggles
 - `/about` → AboutPage
 
 ### Data Flow
 
-JSON files in `data/` → loaded at build time via `import.meta.glob()` in `useDatasets` hook → components. No backend; all progress persisted to localStorage under keys `jp-learner:progress`, `jp-learner:settings`, and `jp-learner:custom-data`.
+JSON files in `data/` → loaded at build time via `import.meta.glob()` in `useDatasets` hook → components. No backend; all progress persisted to localStorage under keys `jp-learner:progress`, `jp-learner:settings`, `jp-learner:custom-data`, `jp-learner:activity` (daily review counts, keyed by local date), and `jp-learner:daily-learn` (主動學習 config, rounds per day, and every card already assigned).
 
 ### Key Hooks (src/hooks/)
 
 - **useDatasets** — glob-imports all JSON datasets, merges with custom data from localStorage, provides `getDataset()` and filtered metadata with stats
-- **useProgress** — localStorage CRUD for card progress, exposes `rateCard()` which applies SM-2
+- **useProgress** — localStorage CRUD for card progress, exposes `rateCard()` which applies SM-2 and records the review in the activity log
 - **useStudySession** — orchestrates card queue, flip state, rating, requeue of failed cards, session results; supports multi-mode sessions and mix category filtering
 - **useDatasetCrud** — CRUD operations for datasets and items (create, update, delete)
 - **useStudyPlan** — manage daily learning plans (分天計畫)
+- **useDailyLearn** — 主動學習 store (config, start a round of unseen cards, mark round complete)
 - **useKeyboard** — Space/Enter to flip, 1/2/3 to rate
 - **useSwipe** — touch/mouse drag gestures mapped to ratings
 - **useSettings** — React hook wrapping loadSettings/saveSettings
@@ -65,7 +69,12 @@ JSON files in `data/` → loaded at build time via `import.meta.glob()` in `useD
 - **stats.ts** — computes learned/due/mastered counts per dataset; supports multi-mode stats for mix datasets
 - **category.ts** — shared `categoryLabels` and `categoryColors` maps for vocabulary/grammar/mix categories
 - **shuffle.ts** — Fisher-Yates shuffle
-- **studyPlan.ts** — daily plan creation and management logic
+- **studyPlan.ts** — daily plan creation and `getPlanSchedule()` (current day vs. calendar day)
+- **dailyLearn.ts** — `pickNewCards()` draws never-seen vocab/grammar by level in curriculum order; `addRound()` / `summarizeDay()` / `roundToQueue()`
+- **activity.ts** — activity log helpers: local date keys, `computeStreak()` (one-day grace), `buildHeatmap()`, totals
+- **weakCards.ts** — `getWeakCards()` picks cards with low SM-2 ease or a last rating of "again" for 弱點複習
+- **milestones.ts** — mastery milestone badges (25/50/75/100%) and first-crossing detection
+- **testModes.ts** — `resolveSavedModes()` shared fallback for saved test-mode selections
 
 ### Data Format
 

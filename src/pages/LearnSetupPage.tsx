@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useDatasetById } from "../hooks/useDatasets";
 import { useStudyPlan } from "../hooks/useStudyPlan";
 import { clearLearnPosition, loadLearnPosition } from "../lib/storage";
+import { getPlanSchedule } from "../lib/studyPlan";
 
 const DAY_OPTIONS = [5, 10, 20, 30, 40, 50, 60];
 
@@ -38,6 +39,18 @@ export default function LearnSetupPage() {
       ? "all"
       : null;
   const showResume = !!resumeMode && !showFreshSetup;
+
+  const schedule =
+    plan && resumeMode === "daily"
+      ? getPlanSchedule(plan, savedPosition?.planType === "daily" ? savedPosition.dayIndex : 0)
+      : null;
+  const scheduleHint = schedule
+    ? schedule.behindDays > 0
+      ? `落後 ${schedule.behindDays} 天，今天多看一天就能追上`
+      : schedule.behindDays < 0
+        ? `超前 ${-schedule.behindDays} 天，保持節奏`
+        : "進度正常，繼續保持"
+    : null;
 
   const handleStart = () => {
     if (showResume) {
@@ -101,6 +114,38 @@ export default function LearnSetupPage() {
                 </div>
               </div>
             </div>
+
+            {schedule && (
+              <div className="mt-3" data-testid="plan-progress">
+                <div className="flex justify-between text-xs text-blue-700 dark:text-blue-300 mb-1.5">
+                  <span>第 {schedule.currentDay} / {schedule.totalDays} 天</span>
+                  <span className={schedule.behindDays > 0 ? "text-amber-700 dark:text-amber-300 font-medium" : ""}>
+                    {scheduleHint}
+                  </span>
+                </div>
+                <div className="flex gap-0.5">
+                  {Array.from({ length: schedule.totalDays }, (_, i) => {
+                    const day = i + 1;
+                    const done = day <= schedule.completedDays;
+                    const current = day === schedule.currentDay;
+                    const scheduled = day === schedule.scheduledDay;
+                    return (
+                      <div
+                        key={day}
+                        title={`第 ${day} 天${scheduled ? "（今天）" : ""}`}
+                        className={`flex-1 h-2 rounded-sm ${
+                          done
+                            ? "bg-blue-500"
+                            : current
+                              ? "bg-blue-300 dark:bg-blue-600"
+                              : "bg-blue-100 dark:bg-blue-900/60"
+                        } ${scheduled ? "ring-2 ring-amber-400" : ""}`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           <button

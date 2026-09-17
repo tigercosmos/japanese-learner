@@ -191,8 +191,8 @@ describe("pushToDrive", () => {
 
     const updated = await pushToDrive("token", meta);
 
-    // Should have created 5 files (one per sync data key)
-    expect(mockedCreateJsonFile).toHaveBeenCalledTimes(5);
+    // Should have created 7 files (one per sync data key)
+    expect(mockedCreateJsonFile).toHaveBeenCalledTimes(7);
     expect(mockedUpdateJsonFile).not.toHaveBeenCalled();
     expect(updated.lastSyncedAt).toBeTruthy();
 
@@ -210,6 +210,8 @@ describe("pushToDrive", () => {
         "settings": "existing-f3",
         "test-modes": "existing-f4",
         "study-plans": "existing-f5",
+        "activity": "existing-f6",
+        "daily-learn": "existing-f7",
       },
       lastSyncedAt: null,
       email: "test@test.com",
@@ -217,7 +219,7 @@ describe("pushToDrive", () => {
 
     await pushToDrive("token", meta);
 
-    expect(mockedUpdateJsonFile).toHaveBeenCalledTimes(5);
+    expect(mockedUpdateJsonFile).toHaveBeenCalledTimes(7);
     expect(mockedCreateJsonFile).not.toHaveBeenCalled();
   });
 });
@@ -232,9 +234,9 @@ describe("initialSync", () => {
     expect(meta.folderId).toBe("folder-abc");
     expect(meta.email).toBe("user@example.com");
     expect(meta.lastSyncedAt).toBeTruthy();
-    // pull (listAppFiles) + push (createJsonFile * 5)
+    // pull (listAppFiles) + push (createJsonFile * 7)
     expect(mockedListAppFiles).toHaveBeenCalled();
-    expect(mockedCreateJsonFile).toHaveBeenCalledTimes(5);
+    expect(mockedCreateJsonFile).toHaveBeenCalledTimes(7);
   });
 });
 

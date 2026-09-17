@@ -6,8 +6,9 @@ import { useStudyPlan } from "../hooks/useStudyPlan";
 import LearnCard from "../components/LearnCard";
 import ProgressBar from "../components/ProgressBar";
 import ConfirmDialog from "../components/ConfirmDialog";
-import { loadTestModes, loadLearnPosition, saveLearnPosition } from "../lib/storage";
-import { VOCAB_TEST_MODES, GRAMMAR_TEST_MODES, MIX_TEST_MODES, MIX_DEFAULT_MODES } from "../types";
+import { loadLearnPosition, saveLearnPosition } from "../lib/storage";
+import { resolveSavedModes } from "../lib/testModes";
+import { getPlanSchedule } from "../lib/studyPlan";
 
 interface LearnLocationState {
   planType?: "all" | "daily";
@@ -134,26 +135,9 @@ export default function LearnPage() {
 
   const navigateToExam = useCallback(() => {
     if (!dataset) return;
-    const category = dataset.category;
-    const isMix = category === "mix";
-    const modeOptions = isMix ? MIX_TEST_MODES : category === "vocabulary" ? VOCAB_TEST_MODES : GRAMMAR_TEST_MODES;
-    const saved = loadTestModes(category);
-
-    // Resolve modes: support both saved string and string[]
-    let resolvedModes: string | string[];
-    const defaultModes = isMix ? MIX_DEFAULT_MODES : [modeOptions[0].value];
-    if (saved == null) {
-      resolvedModes = isMix ? MIX_DEFAULT_MODES : modeOptions[0].value;
-    } else if (Array.isArray(saved)) {
-      const valid = saved.filter((s) => modeOptions.some((m) => m.value === s));
-      resolvedModes = valid.length === 0 ? (defaultModes.length === 1 ? defaultModes[0] : defaultModes) : valid.length === 1 ? valid[0] : valid;
-    } else {
-      resolvedModes = modeOptions.some((m) => m.value === saved) ? saved : (defaultModes.length === 1 ? defaultModes[0] : defaultModes);
-    }
-
     navigate(`/study/${datasetId}/session`, {
       state: {
-        modes: resolvedModes,
+        modes: resolveSavedModes(dataset.category),
         sessionSize: dayCardIds.length,
         sessionType: "specific",
         specificCardIds: dayCardIds,
@@ -312,22 +296,37 @@ interface DayTabsProps {
 }
 
 function DayTabs({ plan, currentDayIndex, onSelectDay }: DayTabsProps) {
+  const schedule = getPlanSchedule(plan, currentDayIndex);
   return (
-    <div className="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-none">
-      {plan.cardIds.map((cards, dayIdx) => (
-        <button
-          key={dayIdx}
-          onClick={() => onSelectDay(dayIdx)}
-          className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-colors tap-active ${
-            currentDayIndex === dayIdx
-              ? "bg-gray-900 dark:bg-white text-white dark:text-gray-900"
-              : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-          }`}
-        >
-          第 {dayIdx + 1} 天
-          <span className="ml-1 text-xs opacity-70">({cards.length})</span>
-        </button>
-      ))}
+    <div className="mb-4">
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+        {plan.cardIds.map((cards, dayIdx) => {
+          const isScheduled = dayIdx + 1 === schedule.scheduledDay;
+          return (
+            <button
+              key={dayIdx}
+              onClick={() => onSelectDay(dayIdx)}
+              title={isScheduled ? "今天的進度" : undefined}
+              className={`relative flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-colors tap-active ${
+                currentDayIndex === dayIdx
+                  ? "bg-gray-900 dark:bg-white text-white dark:text-gray-900"
+                  : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+              }`}
+            >
+              第 {dayIdx + 1} 天
+              <span className="ml-1 text-xs opacity-70">({cards.length})</span>
+              {isScheduled && (
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-white dark:ring-gray-900" aria-label="今天的進度" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {schedule.behindDays > 0 && (
+        <p className="text-xs text-amber-600 dark:text-amber-400" data-testid="plan-behind">
+          按日程今天應該學到第 {schedule.scheduledDay} 天，目前落後 {schedule.behindDays} 天
+        </p>
+      )}
     </div>
   );
 }

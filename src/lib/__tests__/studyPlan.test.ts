@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { splitCards } from "../studyPlan";
+import { splitCards, getPlanSchedule } from "../studyPlan";
 import { loadStudyPlan, saveStudyPlan, clearStudyPlan } from "../storage";
 import type { StudyPlan } from "../../types";
 
@@ -108,5 +108,33 @@ describe("study plan storage", () => {
   it("handles corrupted localStorage gracefully", () => {
     localStorage.setItem("jp-learner:study-plan-test-vocab", "bad json{{{");
     expect(loadStudyPlan("test-vocab")).toBeNull();
+  });
+});
+
+describe("getPlanSchedule", () => {
+  // Created late on the evening of June 10 (local time)
+  const plan = { totalDays: 10, createdAt: new Date(2025, 5, 10, 23, 30).toISOString() };
+
+  it("is on track when the current day matches the calendar", () => {
+    const s = getPlanSchedule(plan, 2, new Date(2025, 5, 12, 9));
+    expect(s).toEqual({ currentDay: 3, scheduledDay: 3, behindDays: 0, completedDays: 2, totalDays: 10 });
+  });
+
+  it("reports how many days behind", () => {
+    const s = getPlanSchedule(plan, 0, new Date(2025, 5, 14, 9));
+    expect(s.scheduledDay).toBe(5);
+    expect(s.behindDays).toBe(4);
+  });
+
+  it("reports ahead of schedule as negative", () => {
+    const s = getPlanSchedule(plan, 4, new Date(2025, 5, 11, 9));
+    expect(s.behindDays).toBe(-3);
+  });
+
+  it("clamps the scheduled day to the plan length", () => {
+    const s = getPlanSchedule(plan, 9, new Date(2025, 6, 30));
+    expect(s.scheduledDay).toBe(10);
+    expect(s.currentDay).toBe(10);
+    expect(s.behindDays).toBe(0);
   });
 });

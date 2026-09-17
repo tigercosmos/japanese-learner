@@ -1,4 +1,21 @@
+import { useEffect, useState } from "react";
 import type { SessionResult } from "../types";
+
+export interface SessionMotivation {
+  todayReviews: number;
+  dailyGoal: number;
+  /** Whether this session pushed today's count past the daily goal */
+  goalJustReached: boolean;
+  streak: number;
+  /** True when this session is the first activity today (streak just extended) */
+  streakExtended: boolean;
+  masteryBefore: number;
+  masteryAfter: number;
+  /** Mastery threshold crossed during this session, if any */
+  milestone?: number;
+  /** Cards still due in this dataset after the session */
+  remainingDue: number;
+}
 
 interface SessionSummaryProps {
   result: SessionResult;
@@ -7,7 +24,15 @@ interface SessionSummaryProps {
   nextAction?: { label: string; onClick: () => void };
   uniqueCardCount?: number;
   modesCount?: number;
+  motivation?: SessionMotivation;
 }
+
+const MILESTONE_TEXT: Record<number, { emoji: string; title: string }> = {
+  25: { emoji: "🌱", title: "熟練度突破 25%" },
+  50: { emoji: "🌿", title: "熟練度過半了" },
+  75: { emoji: "🌳", title: "熟練度達 75%" },
+  100: { emoji: "🏆", title: "全部熟練！" },
+};
 
 export default function SessionSummary({
   result,
@@ -16,18 +41,31 @@ export default function SessionSummary({
   nextAction,
   uniqueCardCount,
   modesCount,
+  motivation,
 }: SessionSummaryProps) {
   const { total, good, hard, again } = result;
 
   const isMultiMode = uniqueCardCount != null && modesCount != null && modesCount > 1;
 
+  // Animate the mastery bar from "before" to "after" on mount
+  const [masteryWidth, setMasteryWidth] = useState(motivation?.masteryBefore ?? 0);
+  useEffect(() => {
+    if (!motivation) return;
+    const id = requestAnimationFrame(() => setMasteryWidth(motivation.masteryAfter));
+    return () => cancelAnimationFrame(id);
+  }, [motivation]);
+
+  const milestone = motivation?.milestone != null ? MILESTONE_TEXT[motivation.milestone] : undefined;
+  const headline = milestone ? milestone.title : motivation?.goalJustReached ? "今日目標達成！" : "學習完成！";
+  const headlineEmoji = milestone ? milestone.emoji : motivation?.goalJustReached ? "🎯" : "🎉";
+
   return (
     <div className="text-center">
-      <div className="text-4xl mb-2">🎉</div>
-      <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-6">學習完成！</h2>
+      <div className="text-4xl mb-2">{headlineEmoji}</div>
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-6">{headline}</h2>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-emerald-50 dark:bg-emerald-900/30 rounded-xl p-4">
           <div className="text-3xl font-bold text-emerald-600">{good}</div>
           <div className="text-sm text-emerald-700 dark:text-emerald-400 mt-1">記住了</div>
@@ -43,7 +81,7 @@ export default function SessionSummary({
       </div>
 
       {/* Progress bar */}
-      <div className="mb-8">
+      <div className="mb-6">
         <div className="text-sm text-gray-500 dark:text-gray-400 mb-2">
           {isMultiMode
             ? `${uniqueCardCount} 張卡片 × ${modesCount} 種模式 = ${total} 次測驗`
@@ -70,6 +108,54 @@ export default function SessionSummary({
           )}
         </div>
       </div>
+
+      {motivation && (
+        <div
+          className="mb-6 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 text-left space-y-4"
+          data-testid="session-motivation"
+        >
+          {/* Streak + daily goal */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-lg bg-orange-50 dark:bg-orange-900/20 p-3">
+              <div className="text-xs text-orange-700 dark:text-orange-300">連續學習</div>
+              <div className="text-xl font-bold text-orange-600 dark:text-orange-300">
+                🔥 {motivation.streak} 天
+                {motivation.streakExtended && <span className="ml-1 text-xs font-medium">+1</span>}
+              </div>
+            </div>
+            <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3">
+              <div className="text-xs text-blue-700 dark:text-blue-300">今日累計</div>
+              <div className="text-xl font-bold text-blue-600 dark:text-blue-300">
+                {motivation.todayReviews}
+                <span className="text-sm font-medium text-blue-500 dark:text-blue-400"> / {motivation.dailyGoal}</span>
+                {motivation.todayReviews >= motivation.dailyGoal && <span className="ml-1 text-sm">✓</span>}
+              </div>
+            </div>
+          </div>
+
+          {/* Mastery change */}
+          <div>
+            <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mb-1.5">
+              <span>本學習集熟練度</span>
+              <span data-testid="mastery-change">
+                {motivation.masteryBefore}% → <span className="font-semibold text-emerald-600 dark:text-emerald-400">{motivation.masteryAfter}%</span>
+              </span>
+            </div>
+            <div className="h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-emerald-500 rounded-full transition-all duration-700 ease-out"
+                style={{ width: `${masteryWidth}%` }}
+              />
+            </div>
+          </div>
+
+          {motivation.remainingDue > 0 && (
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              這個學習集今天還有 {motivation.remainingDue} 張待複習
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Actions */}
       <div className={`flex gap-3 ${nextAction ? "flex-col" : ""}`}>

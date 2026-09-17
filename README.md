@@ -13,14 +13,21 @@ A flashcard web app for learning Japanese vocabulary and grammar, built for Trad
 - **Dataset Management** - Create, edit, and delete custom datasets and items; modify built-in datasets with reset-to-default option
 - **Swipe Gestures** - Swipe left (don't know), down (hard), right (got it) as an alternative to tapping rating buttons; optional color overlay + text assist (toggleable in settings)
 - **Keyboard Shortcuts** - Navigate and rate cards with keyboard for efficient desktop use
-- **Settings Page** - Configure dark mode, swipe assist, and furigana display
+- **Daily Goal & Streak (每日目標 / 連續天數)** - Set a daily review target in Settings; the home page shows today's progress and your streak. A single missed day is forgiven, two in a row reset the streak
+- **Daily Learn (主動學習)** - Pick the levels you are studying (e.g. N5+N4) and how many new words and grammar points per round (default 10 + 5). Each round draws cards you have never seen, in curriculum order; browse them, test them right away, and start another round whenever you want more
+- **Today Review (今日複習)** - One tap on the home page runs through every dataset with due cards, one after another
+- **Weak-Spot Review (弱點複習)** - Cards you keep failing (low SM-2 ease factor) are collected into a focused session of the 20 weakest
+- **Session Feedback** - The end-of-session screen shows streak, today's count vs. goal, the dataset's mastery change, and celebrates 25/50/75/100% mastery milestones (badges appear on dataset cards)
+- **Study Log (學習紀錄)** - Stats page with streak history, totals, a 16-week activity heatmap, and datasets ranked by mastery
+- **Plan Schedule** - Daily plans (分天計畫) show which day you are on versus the calendar, with a gentle catch-up hint when behind
+- **Settings Page** - Configure dark mode, daily goal, swipe assist, and furigana display
 - **Furigana (假名標註)** - Optional hiragana ruby above kanji in example sentences (toggle in Settings). Datasets may carry hand-curated readings inline as `{漢字|かんじ}`; for unannotated kanji it falls back to kuroshiro + kuromoji, lazy-loaded on first use
 - **Grammar Highlighting** - Bracket notation (e.g., `【grammar】`) renders grammar parts with colored highlights or blanks for fill-in mode
 - **Dataset Filtering** - Filter datasets by category (vocabulary/grammar/mix) and JLPT level
 - **Progress Statistics** - Track learned, due, and mastered cards per dataset with visual progress bars
 - **Random Review** - Review all cards in a shuffled order even when no cards are due
 - **Pronunciation** - Text-to-speech for Japanese words using the Web Speech API
-- **Google Drive Sync** - Sync progress, settings, and custom datasets across devices via Google Drive (optional, requires Google account)
+- **Google Drive Sync** - Sync progress, activity log, daily-learn state, settings, and custom datasets across devices via Google Drive (optional, requires Google account)
 - **Offline-First** - All progress stored in browser localStorage; no backend required
 - **Installable (PWA)** - Install to your iPhone/Android/desktop home screen with offline support via service worker
 - **Dark Mode** - Toggle between light and dark themes via header or settings page

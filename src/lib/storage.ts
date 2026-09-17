@@ -1,10 +1,15 @@
-import type { ProgressStore, StudyPlan, LearnPosition, CustomDataStore, Category } from "../types";
+import type { ProgressStore, StudyPlan, LearnPosition, CustomDataStore, Category, ActivityStore, Rating, DailyLearnStore } from "../types";
+import { DAILY_LEARN_DEFAULT_CONFIG } from "../types";
+import { localDateKey } from "./activity";
 import type { SyncMetadata } from "./google/syncTypes";
 import { SYNC_META_KEY } from "./google/syncTypes";
 
 const PROGRESS_KEY = "jp-learner:progress";
 const SETTINGS_KEY = "jp-learner:settings";
 const CUSTOM_DATA_KEY = "jp-learner:custom-data";
+const ACTIVITY_KEY = "jp-learner:activity";
+const MILESTONES_KEY = "jp-learner:milestones";
+const DAILY_LEARN_KEY = "jp-learner:daily-learn";
 
 // ========== Progress ==========
 
@@ -28,12 +33,15 @@ export interface AppSettings {
   defaultSessionSize: number;
   showSwipeAssist: boolean;
   showFurigana: boolean;
+  /** Target number of card reviews per day */
+  dailyGoal: number;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
   defaultSessionSize: 20,
   showSwipeAssist: true,
   showFurigana: false,
+  dailyGoal: 20,
 };
 
 export function loadSettings(): AppSettings {
@@ -48,6 +56,78 @@ export function loadSettings(): AppSettings {
 export function saveSettings(settings: AppSettings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   notifySyncNeeded();
+}
+
+// ========== Activity Log ==========
+
+export function loadActivity(): ActivityStore {
+  try {
+    const raw = localStorage.getItem(ACTIVITY_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveActivity(store: ActivityStore): void {
+  localStorage.setItem(ACTIVITY_KEY, JSON.stringify(store));
+  notifySyncNeeded();
+}
+
+/** Record one card review in today's activity entry. */
+export function recordReview(rating: Rating, date: string = localDateKey()): ActivityStore {
+  const store = loadActivity();
+  const day = store[date] ?? { reviews: 0, good: 0, hard: 0, again: 0 };
+  store[date] = { ...day, reviews: day.reviews + 1, [rating]: day[rating] + 1 };
+  saveActivity(store);
+  return store;
+}
+
+// ========== Daily Learn (主動學習) ==========
+
+export function emptyDailyLearnStore(): DailyLearnStore {
+  return { config: { ...DAILY_LEARN_DEFAULT_CONFIG }, days: {}, assigned: [] };
+}
+
+export function loadDailyLearn(): DailyLearnStore {
+  try {
+    const raw = localStorage.getItem(DAILY_LEARN_KEY);
+    if (!raw) return emptyDailyLearnStore();
+    const parsed = JSON.parse(raw) as Partial<DailyLearnStore>;
+    return {
+      config: { ...DAILY_LEARN_DEFAULT_CONFIG, ...(parsed.config ?? {}) },
+      days: parsed.days ?? {},
+      assigned: parsed.assigned ?? [],
+    };
+  } catch {
+    return emptyDailyLearnStore();
+  }
+}
+
+export function saveDailyLearn(store: DailyLearnStore): void {
+  localStorage.setItem(DAILY_LEARN_KEY, JSON.stringify(store));
+  notifySyncNeeded();
+}
+
+// ========== Mastery Milestones (celebrated thresholds per dataset) ==========
+
+export type MilestoneStore = Record<string, number[]>;
+
+export function loadMilestones(): MilestoneStore {
+  try {
+    const raw = localStorage.getItem(MILESTONES_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function markMilestoneReached(datasetId: string, threshold: number): void {
+  const store = loadMilestones();
+  const reached = new Set(store[datasetId] ?? []);
+  reached.add(threshold);
+  store[datasetId] = [...reached].sort((a, b) => a - b);
+  localStorage.setItem(MILESTONES_KEY, JSON.stringify(store));
 }
 
 // ========== Progress Key Helpers (multi-mode) ==========
@@ -268,4 +348,6 @@ export const STORAGE_KEYS = {
   settings: SETTINGS_KEY,
   customData: CUSTOM_DATA_KEY,
   testMode: TEST_MODE_KEY,
+  activity: ACTIVITY_KEY,
+  dailyLearn: DAILY_LEARN_KEY,
 } as const;

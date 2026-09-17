@@ -11,6 +11,12 @@ import {
   loadLearnPosition,
   saveLearnPosition,
   clearLearnPosition,
+  loadActivity,
+  recordReview,
+  loadMilestones,
+  markMilestoneReached,
+  loadDailyLearn,
+  saveDailyLearn,
 } from "../storage";
 import type { ProgressStore } from "../../types";
 
@@ -82,22 +88,22 @@ describe("storage - settings", () => {
   });
 
   it("should return default settings when nothing stored", () => {
-    expect(loadSettings()).toEqual({ defaultSessionSize: 20, showSwipeAssist: true, showFurigana: false });
+    expect(loadSettings()).toEqual({ defaultSessionSize: 20, showSwipeAssist: true, showFurigana: false, dailyGoal: 20 });
   });
 
   it("should save and load settings", () => {
-    saveSettings({ defaultSessionSize: 30, showSwipeAssist: false, showFurigana: false });
-    expect(loadSettings()).toEqual({ defaultSessionSize: 30, showSwipeAssist: false, showFurigana: false });
+    saveSettings({ defaultSessionSize: 30, showSwipeAssist: false, showFurigana: false, dailyGoal: 20 });
+    expect(loadSettings()).toEqual({ defaultSessionSize: 30, showSwipeAssist: false, showFurigana: false, dailyGoal: 20 });
   });
 
   it("should merge with defaults for partial settings", () => {
     localStorage.setItem("jp-learner:settings", JSON.stringify({}));
-    expect(loadSettings()).toEqual({ defaultSessionSize: 20, showSwipeAssist: true, showFurigana: false });
+    expect(loadSettings()).toEqual({ defaultSessionSize: 20, showSwipeAssist: true, showFurigana: false, dailyGoal: 20 });
   });
 
   it("should handle corrupted settings gracefully", () => {
     localStorage.setItem("jp-learner:settings", "bad json!");
-    expect(loadSettings()).toEqual({ defaultSessionSize: 20, showSwipeAssist: true, showFurigana: false });
+    expect(loadSettings()).toEqual({ defaultSessionSize: 20, showSwipeAssist: true, showFurigana: false, dailyGoal: 20 });
   });
 
   it("should default showSwipeAssist to true when missing from stored settings", () => {
@@ -251,5 +257,54 @@ describe("storage - learn position", () => {
       JSON.stringify({ datasetId: "ds-1", planType: "all" }),
     );
     expect(loadLearnPosition("ds-1")).toBeNull();
+  });
+});
+
+describe("storage - activity & milestones", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("records reviews per day and rating", () => {
+    recordReview("good", "2025-06-15");
+    recordReview("again", "2025-06-15");
+    recordReview("hard", "2025-06-16");
+    expect(loadActivity()).toEqual({
+      "2025-06-15": { reviews: 2, good: 1, hard: 0, again: 1 },
+      "2025-06-16": { reviews: 1, good: 0, hard: 1, again: 0 },
+    });
+  });
+
+  it("returns an empty store on corrupt data", () => {
+    localStorage.setItem("jp-learner:activity", "{nope");
+    expect(loadActivity()).toEqual({});
+  });
+
+  it("stores celebrated milestones per dataset without duplicates", () => {
+    markMilestoneReached("ds-1", 50);
+    markMilestoneReached("ds-1", 25);
+    markMilestoneReached("ds-1", 50);
+    markMilestoneReached("ds-2", 100);
+    expect(loadMilestones()).toEqual({ "ds-1": [25, 50], "ds-2": [100] });
+  });
+});
+
+describe("storage - daily learn", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("returns defaults when empty or corrupt and fills missing fields", () => {
+    expect(loadDailyLearn()).toEqual({ config: { levels: [], vocabPerRound: 10, grammarPerRound: 5 }, days: {}, assigned: [] });
+    localStorage.setItem("jp-learner:daily-learn", "{bad");
+    expect(loadDailyLearn().config.vocabPerRound).toBe(10);
+    localStorage.setItem("jp-learner:daily-learn", JSON.stringify({ config: { levels: ["N5"] } }));
+    expect(loadDailyLearn()).toEqual({ config: { levels: ["N5"], vocabPerRound: 10, grammarPerRound: 5 }, days: {}, assigned: [] });
+  });
+
+  it("round-trips a store", () => {
+    const store = { config: { levels: ["N4"], vocabPerRound: 5, grammarPerRound: 3 }, days: { "2025-06-15": [] }, assigned: ["a/b"] };
+    saveDailyLearn(store);
+    expect(loadDailyLearn()).toEqual(store);
   });
 });

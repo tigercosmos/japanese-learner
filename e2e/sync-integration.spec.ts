@@ -10,7 +10,7 @@ interface ApiCall {
 
 // ========== Shared Helpers ==========
 
-const SYNC_DATA_KEYS = ["progress", "custom-data", "settings", "test-modes", "study-plans"] as const;
+const SYNC_DATA_KEYS = ["progress", "custom-data", "settings", "test-modes", "study-plans", "activity", "daily-learn"] as const;
 
 const FILE_IDS: Record<string, string> = {
   "progress": "file-progress-1",
@@ -18,6 +18,8 @@ const FILE_IDS: Record<string, string> = {
   "settings": "file-settings-1",
   "test-modes": "file-test-modes-1",
   "study-plans": "file-study-plans-1",
+  "activity": "file-activity-1",
+  "daily-learn": "file-daily-learn-1",
 };
 
 /**
@@ -158,7 +160,7 @@ test.describe("Google Drive Sync Integration", () => {
 
     // Verify 5 PATCH calls (one per sync key)
     const patchCalls = calls.filter((c) => c.method === "PATCH");
-    expect(patchCalls).toHaveLength(5);
+    expect(patchCalls).toHaveLength(7);
 
     for (const key of SYNC_DATA_KEYS) {
       const fileId = FILE_IDS[key];
@@ -200,7 +202,7 @@ test.describe("Google Drive Sync Integration", () => {
     const postCalls = calls.filter(
       (c) => c.method === "POST" && c.url.includes("uploadType=multipart"),
     );
-    expect(postCalls).toHaveLength(5);
+    expect(postCalls).toHaveLength(7);
 
     for (const call of postCalls) {
       expect(call.body).toBeTruthy();
@@ -232,6 +234,8 @@ test.describe("Google Drive Sync Integration", () => {
       "file-settings-1": { name: "settings.json", data: cloudSettings },
       "file-test-modes-1": { name: "test-modes.json", data: { "ds-1": ["kanji-to-chinese"] } },
       "file-study-plans-1": { name: "study-plans.json", data: {} },
+      "file-activity-1": { name: "activity.json", data: {} },
+      "file-daily-learn-1": { name: "daily-learn.json", data: { config: { levels: [], vocabPerRound: 10, grammarPerRound: 5 }, days: {}, assigned: [] } },
     };
 
     await mockDriveApi(page, {
@@ -322,6 +326,8 @@ test.describe("Google Drive Sync Integration", () => {
       "settings": "file-settings-1",
       "test-modes": "file-test-modes-1",
       "study-plans": "file-study-plans-1",
+      "activity": "file-activity-1",
+      "daily-learn": "file-daily-learn-1",
     };
 
     let createCounter = 0;
@@ -360,7 +366,7 @@ test.describe("Google Drive Sync Integration", () => {
     await expect(page.getByText("已同步")).toBeVisible({ timeout: 10_000 });
 
     const patchCalls = calls.filter((c) => c.method === "PATCH");
-    expect(patchCalls).toHaveLength(5);
+    expect(patchCalls).toHaveLength(7);
 
     // Stale file triggers a POST create after 404
     const postCalls = calls.filter(

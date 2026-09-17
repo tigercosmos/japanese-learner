@@ -3,6 +3,8 @@ import { useDarkMode } from "../hooks/useDarkMode";
 import { useSettings } from "../hooks/useSettings";
 import SyncSection from "../components/SyncSection";
 
+const DAILY_GOAL_OPTIONS = [10, 20, 30, 50, 100];
+
 function ToggleSwitch({ checked, onChange }: { checked: boolean; onChange: () => void }) {
   return (
     <button
@@ -46,6 +48,28 @@ export default function SettingsPage() {
             <div className="text-sm text-gray-500 dark:text-gray-400">切換深色／淺色主題</div>
           </div>
           <ToggleSwitch checked={isDark} onChange={toggleDark} />
+        </div>
+
+        <div className="py-4 px-4 bg-white dark:bg-gray-800 border border-t-0 border-gray-200 dark:border-gray-700">
+          <div className="font-medium text-gray-900 dark:text-gray-50">每日目標</div>
+          <div className="text-sm text-gray-500 dark:text-gray-400 mb-3">每天複習幾張卡片算達標</div>
+          <div className="flex gap-2 flex-wrap" role="radiogroup" aria-label="每日目標">
+            {DAILY_GOAL_OPTIONS.map((n) => (
+              <button
+                key={n}
+                role="radio"
+                aria-checked={settings.dailyGoal === n}
+                onClick={() => updateSettings({ dailyGoal: n })}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  settings.dailyGoal === n
+                    ? "bg-gray-900 dark:bg-white text-white dark:text-gray-900"
+                    : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                }`}
+              >
+                {n} 張
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center justify-between py-4 px-4 bg-white dark:bg-gray-800 border border-t-0 border-gray-200 dark:border-gray-700">

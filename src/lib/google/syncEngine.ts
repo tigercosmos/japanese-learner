@@ -15,7 +15,7 @@ import {
   saveSyncMetadata,
   STUDY_PLAN_PREFIX,
 } from "../storage";
-import type { ProgressStore, CustomDataStore, StudyPlan } from "../../types";
+import type { ProgressStore, CustomDataStore, StudyPlan, ActivityStore } from "../../types";
 import type { AppSettings } from "../storage";
 
 // ========== Study Plans Consolidation ==========
@@ -59,6 +59,8 @@ const LOCAL_DATA_DEFAULTS: Record<SyncDataKey, unknown> = {
   "settings": {},
   "test-modes": {},
   "study-plans": {},
+  "activity": {},
+  "daily-learn": { config: { levels: [], vocabPerRound: 10, grammarPerRound: 5 }, days: {}, assigned: [] },
 };
 
 function readLocalData(key: SyncDataKey): unknown {
@@ -67,6 +69,8 @@ function readLocalData(key: SyncDataKey): unknown {
     key === "progress" ? STORAGE_KEYS.progress :
     key === "custom-data" ? STORAGE_KEYS.customData :
     key === "settings" ? STORAGE_KEYS.settings :
+    key === "activity" ? STORAGE_KEYS.activity :
+    key === "daily-learn" ? STORAGE_KEYS.dailyLearn :
     STORAGE_KEYS.testMode;
   try {
     const raw = localStorage.getItem(storageKey);
@@ -92,6 +96,12 @@ function writeLocalData(key: SyncDataKey, data: unknown): void {
       break;
     case "study-plans":
       distributeStudyPlans(data as StudyPlansStore);
+      break;
+    case "activity":
+      localStorage.setItem(STORAGE_KEYS.activity, JSON.stringify(data as ActivityStore));
+      break;
+    case "daily-learn":
+      localStorage.setItem(STORAGE_KEYS.dailyLearn, JSON.stringify(data));
       break;
   }
 }
