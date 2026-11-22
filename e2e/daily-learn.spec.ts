@@ -18,6 +18,19 @@ test.describe("Daily learn (主動學習)", () => {
     await expect(page.getByTestId("start-round")).toBeEnabled();
   });
 
+  test("shows an example and its pronunciation on a vocabulary card", async ({ page }) => {
+    await page.getByTestId("daily-learn-entry").click();
+    await page.getByTestId("level-chips").getByRole("button", { name: "N5", exact: true }).click();
+    await page.getByTestId("start-round").click();
+
+    const example = "昼、公園でアイスクリームを食べました。";
+    await expect(page.getByTestId("round-label")).toContainText("單字");
+    await expect(page.getByText("アイスクリーム（あいすくりーむ）：冰淇淋。", { exact: true })).toBeVisible();
+    await expect(page.getByText("例句", { exact: true })).toBeVisible();
+    await expect(page.getByText(example, { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: `播放發音：${example}`, exact: true })).toBeVisible();
+  });
+
   test("browses a round, tests it, and can start another round", async ({ page }) => {
     await page.getByTestId("daily-learn-entry").click();
     await page.getByTestId("level-chips").getByRole("button", { name: "T1" }).click();
@@ -30,6 +43,7 @@ test.describe("Daily learn (主動學習)", () => {
     await expect(page.getByTestId("round-label")).toContainText("單字");
 
     await expect(page.getByText("1 / 8")).toBeVisible();
+    await expect(page.getByText("例句", { exact: true })).toHaveCount(0);
     for (let i = 0; i < 8; i++) {
       await page.getByRole("button", { name: /下一張|完成/ }).click();
     }
