@@ -58,6 +58,14 @@ describe("buildVocabCard", () => {
     expect(card.back.detail).toBeUndefined();
   });
 
+  it("keeps vocabulary examples on the review card when they are stored separately", () => {
+    const vocab: VocabItem = {
+      ...sampleVocab,
+      examples: [{ sentence: "{経済|けいざい}を{学|まな}ぶ。", chinese: "學習經濟。" }],
+    };
+    expect(buildVocabCard(vocab, "kanji-to-chinese").back.detail).toBe("経済成長：經濟成長 例：経済を学ぶ。");
+  });
+
   describe("pronunciation field", () => {
     it("kanji-to-chinese sets pronunciation to japanese word", () => {
       const card = buildVocabCard(sampleVocab, "kanji-to-chinese");

@@ -144,7 +144,13 @@ Datasets are JSON files in the `data/` directory. Three categories are supported
       "japanese": "株式",
       "hiragana": "かぶしき",
       "simple_chinese": "股份",
-      "full_explanation": "株式会社（かぶしきがいしゃ）：股份有限公司"
+      "full_explanation": "株式会社（かぶしきがいしゃ）：股份有限公司",
+      "examples": [
+        {
+          "sentence": "{株式|かぶしき}を{発行|はっこう}して、{新|あたら}しい{工場|こうじょう}を{建|た}てる{資金|しきん}を{集|あつ}めた。",
+          "chinese": "公司發行股票，籌措興建新工廠的資金。"
+        }
+      ]
     }
   ]
 }
@@ -188,7 +194,9 @@ Datasets are JSON files in the `data/` directory. Three categories are supported
 
 Mix datasets contain both vocabulary and grammar items. Item type is detected at runtime by checking for the `hiragana` field (present only on vocabulary items). Each item is tested only with its applicable modes.
 
-Grammar examples use `【bracket】` notation to mark grammar points, supporting multiple brackets per sentence for multi-part patterns.
+Examples can use `{kanji|reading}` for hiragana readings. Grammar examples also use `【bracket】` notation to mark grammar points, supporting multiple brackets per sentence for multi-part patterns.
+
+Vocabulary examples with a `source` field are from [Tatoeba](https://tatoeba.org/en/downloads). Tatoeba uses [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/) by default, with some sentences released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Each `source` identifies the original sentence and contributor. This project adds the hiragana readings and Traditional Chinese translations.
 
 ## SM-2 Algorithm
 

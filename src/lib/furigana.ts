@@ -51,7 +51,7 @@ export async function toFurigana(text: string): Promise<string> {
   return html;
 }
 
-const KANJI_RE = /[一-龯㐀-䶿]/;
+const KANJI_RE = /\p{Script=Han}/u;
 
 export function hasKanji(text: string): boolean {
   return KANJI_RE.test(text);

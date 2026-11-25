@@ -5,7 +5,7 @@ import type {
   GrammarTestMode,
   FlashcardContent,
 } from "../types";
-import { stripGrammarBrackets } from "./grammar";
+import { stripGrammarBrackets, toSpeechText } from "./grammar";
 
 /**
  * Build flashcard content for a vocabulary item based on the test mode.
@@ -15,6 +15,9 @@ export function buildVocabCard(item: VocabItem, mode: VocabTestMode): FlashcardC
     const concreteModes: VocabTestMode[] = ["kanji-to-chinese", "hiragana-to-chinese", "chinese-to-japanese"];
     return buildVocabCard(item, concreteModes[Math.floor(Math.random() * concreteModes.length)]);
   }
+  const detail = [item.full_explanation, ...(item.examples ?? []).map((ex) => `例：${toSpeechText(ex.sentence)}`)]
+    .filter(Boolean)
+    .join(" ") || undefined;
   switch (mode) {
     case "kanji-to-chinese":
       return {
@@ -23,7 +26,7 @@ export function buildVocabCard(item: VocabItem, mode: VocabTestMode): FlashcardC
           primary: item.simple_chinese,
           pronunciation: item.japanese,
           secondary: item.hiragana,
-          detail: item.full_explanation || undefined,
+          detail,
         },
       };
     case "hiragana-to-chinese":
@@ -32,7 +35,7 @@ export function buildVocabCard(item: VocabItem, mode: VocabTestMode): FlashcardC
         back: {
           primary: item.simple_chinese,
           pronunciation: item.japanese,
-          detail: item.full_explanation || undefined,
+          detail,
         },
       };
     case "chinese-to-japanese":
@@ -42,7 +45,7 @@ export function buildVocabCard(item: VocabItem, mode: VocabTestMode): FlashcardC
           primary: item.japanese,
           pronunciation: item.japanese,
           secondary: item.hiragana,
-          detail: item.full_explanation || undefined,
+          detail,
         },
       };
     default:

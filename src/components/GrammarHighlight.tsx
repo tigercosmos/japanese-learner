@@ -4,13 +4,14 @@ import Furigana from "./Furigana";
 interface GrammarHighlightProps {
   sentence: string;
   mode: "highlight" | "blank";
+  alwaysShowFurigana?: boolean;
 }
 
 const HIGHLIGHT_CLASS =
   "bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-200 px-1 rounded font-bold";
 const BLANK_CLASS = "text-amber-600 dark:text-amber-400 font-bold";
 
-export default function GrammarHighlight({ sentence, mode }: GrammarHighlightProps) {
+export default function GrammarHighlight({ sentence, mode, alwaysShowFurigana }: GrammarHighlightProps) {
   const chunks = parseChunks(sentence);
 
   return (
@@ -18,7 +19,7 @@ export default function GrammarHighlight({ sentence, mode }: GrammarHighlightPro
       {chunks.map((chunk, ci) => {
         if (!chunk.isGrammar) {
           return chunk.parts.map((p, i) => (
-            <Furigana key={`${ci}.${i}`} text={p.text} reading={p.reading} />
+            <Furigana key={`${ci}.${i}`} text={p.text} reading={p.reading} alwaysShow={alwaysShowFurigana} />
           ));
         }
         // One pill / blank per 【...】 bracket — adjacent brackets stay
@@ -33,7 +34,7 @@ export default function GrammarHighlight({ sentence, mode }: GrammarHighlightPro
         return (
           <span key={ci} data-testid="grammar-pill" className={HIGHLIGHT_CLASS}>
             {chunk.parts.map((p, i) => (
-              <Furigana key={`${ci}.${i}`} text={p.text} reading={p.reading} />
+              <Furigana key={`${ci}.${i}`} text={p.text} reading={p.reading} alwaysShow={alwaysShowFurigana} />
             ))}
           </span>
         );

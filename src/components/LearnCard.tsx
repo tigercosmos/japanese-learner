@@ -1,4 +1,4 @@
-import type { VocabItem, GrammarItem, DataItem, Category } from "../types";
+import type { VocabItem, GrammarItem, DataItem, Category, ExampleSentence } from "../types";
 import { isVocabItem } from "../types";
 import { toSpeechText } from "../lib/grammar";
 import GrammarHighlight from "./GrammarHighlight";
@@ -9,7 +9,10 @@ interface LearnCardProps {
   category: Category;
 }
 
-function LearnExamples({ examples }: { examples?: { sentence: string; chinese?: string }[] }) {
+function LearnExamples({ examples, alwaysShowFurigana }: {
+  examples?: ExampleSentence[];
+  alwaysShowFurigana?: boolean;
+}) {
   if (!examples?.length) return null;
 
   return (
@@ -23,11 +26,21 @@ function LearnExamples({ examples }: { examples?: { sentence: string; chinese?: 
             <div key={i} className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
               <div className="flex items-center gap-1.5">
                 <div className="text-base text-gray-900 dark:text-gray-50 leading-relaxed flex-1 min-w-0">
-                  <GrammarHighlight sentence={ex.sentence} mode="highlight" />
+                  <GrammarHighlight sentence={ex.sentence} mode="highlight" alwaysShowFurigana={alwaysShowFurigana} />
                 </div>
                 <SpeakButton text={speakable} size="sm" label={speakable} />
               </div>
               {ex.chinese && <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">{ex.chinese}</div>}
+              {ex.source && (
+                <a
+                  className="inline-block mt-1 text-xs text-gray-500 dark:text-gray-400 underline"
+                  href={`https://tatoeba.org/en/sentences/show/${encodeURIComponent(ex.source.id)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Tatoeba · {ex.source.author}
+                </a>
+              )}
             </div>
           );
         })}
@@ -37,11 +50,13 @@ function LearnExamples({ examples }: { examples?: { sentence: string; chinese?: 
 }
 
 function VocabLearnCard({ item }: { item: VocabItem }) {
-  // Built-in vocabulary stores the example after a sentence-level marker.
-  // Match that boundary so inline glosses like （例：兩倍） stay in the explanation.
+  // Older custom copies may still have a sentence appended to the explanation.
   const detail = item.full_explanation ?? "";
-  const example = /(^|[。\n])\s*例(?:句)?[：:]\s*(\S[\s\S]*)/.exec(detail);
+  const example = item.examples === undefined
+    ? /(^|[。\n])\s*例(?:句)?[：:]\s*(\S[\s\S]*)/.exec(detail)
+    : null;
   const explanation = example ? detail.slice(0, example.index + example[1].length).trim() : detail;
+  const examples = example ? [{ sentence: example[2].trim(), chinese: "" }] : item.examples;
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-6 space-y-4">
@@ -68,7 +83,7 @@ function VocabLearnCard({ item }: { item: VocabItem }) {
           <div className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{explanation}</div>
         </>
       )}
-      {example && <LearnExamples examples={[{ sentence: example[2].trim() }]} />}
+      <LearnExamples examples={examples} alwaysShowFurigana />
     </div>
   );
 }

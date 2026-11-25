@@ -8,11 +8,13 @@ export interface VocabItem {
   hiragana: string;
   simple_chinese: string;
   full_explanation: string;
+  examples?: ExampleSentence[];
 }
 
-export interface GrammarExample {
-  sentence: string; // Uses 【bracket】 notation for grammar parts
+export interface ExampleSentence {
+  sentence: string; // Supports {kanji|reading} and 【grammar】 notation
   chinese: string;
+  source?: { id: string; author: string }; // Tatoeba attribution
 }
 
 export interface GrammarItem {
@@ -20,7 +22,7 @@ export interface GrammarItem {
   japanese: string;
   simple_chinese: string;
   full_explanation: string;
-  examples: GrammarExample[];
+  examples: ExampleSentence[];
 }
 
 export type DataItem = VocabItem | GrammarItem;

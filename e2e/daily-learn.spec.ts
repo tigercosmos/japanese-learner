@@ -18,16 +18,17 @@ test.describe("Daily learn (主動學習)", () => {
     await expect(page.getByTestId("start-round")).toBeEnabled();
   });
 
-  test("shows an example and its pronunciation on a vocabulary card", async ({ page }) => {
+  test("shows vocabulary examples with furigana, Chinese, and pronunciation", async ({ page }) => {
     await page.getByTestId("daily-learn-entry").click();
     await page.getByTestId("level-chips").getByRole("button", { name: "N5", exact: true }).click();
     await page.getByTestId("start-round").click();
 
-    const example = "昼、公園でアイスクリームを食べました。";
+    const example = "アイスクリームがとけるよ。家に帰ったらすぐ冷凍庫に入れてね。";
     await expect(page.getByTestId("round-label")).toContainText("單字");
     await expect(page.getByText("アイスクリーム（あいすくりーむ）：冰淇淋。", { exact: true })).toBeVisible();
     await expect(page.getByText("例句", { exact: true })).toBeVisible();
-    await expect(page.getByText(example, { exact: true })).toBeVisible();
+    await expect(page.locator("ruby rt")).toHaveText(["いえ", "かえ", "れいとうこ", "い"]);
+    await expect(page.getByText("冰淇淋要融化了喔。回家後馬上放進冷凍庫。", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: `播放發音：${example}`, exact: true })).toBeVisible();
   });
 

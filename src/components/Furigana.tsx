@@ -7,6 +7,7 @@ interface Furigana {
   /** Manually-annotated reading. When provided, used directly and kuroshiro is skipped. */
   reading?: string;
   className?: string;
+  alwaysShow?: boolean;
 }
 
 /**
@@ -46,10 +47,9 @@ function nodeToReact(node: Node, key: string): ReactNode {
  * enabled the furigana toggle. Falls back to plain text while the kuroshiro
  * dictionary is loading or when the toggle is off.
  */
-export default function Furigana({ text, reading, className }: Furigana) {
+export default function Furigana({ text, reading, className, alwaysShow = false }: Furigana) {
   const { settings } = useSettings();
-  const hasKanjiText = hasKanji(text);
-  const enabled = settings.showFurigana && hasKanjiText;
+  const enabled = (alwaysShow || settings.showFurigana) && hasKanji(text);
   // Manual override is preferred over kuroshiro: skip the lazy loader entirely.
   const useManualReading = enabled && !!reading;
   const useAutoReading = enabled && !reading;
