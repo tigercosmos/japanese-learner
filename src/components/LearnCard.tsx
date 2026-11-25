@@ -31,16 +31,6 @@ function LearnExamples({ examples, alwaysShowFurigana }: {
                 <SpeakButton text={speakable} size="sm" label={speakable} />
               </div>
               {ex.chinese && <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">{ex.chinese}</div>}
-              {ex.source && (
-                <a
-                  className="inline-block mt-1 text-xs text-gray-500 dark:text-gray-400 underline"
-                  href={`https://tatoeba.org/en/sentences/show/${encodeURIComponent(ex.source.id)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Tatoeba · {ex.source.author}
-                </a>
-              )}
             </div>
           );
         })}

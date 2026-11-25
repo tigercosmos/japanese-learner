@@ -34,6 +34,15 @@ export default function AboutPage() {
           </svg>
         </a>
       </div>
+
+      <a
+        href="https://github.com/tigercosmos/japanese-learner#data-format"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-block text-sm text-blue-700 underline dark:text-blue-400"
+      >
+        例句來源與授權
+      </a>
     </div>
   );
 }

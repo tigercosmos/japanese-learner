@@ -196,7 +196,7 @@ Mix datasets contain both vocabulary and grammar items. Item type is detected at
 
 Examples can use `{kanji|reading}` for hiragana readings. Grammar examples also use `【bracket】` notation to mark grammar points, supporting multiple brackets per sentence for multi-part patterns.
 
-Vocabulary examples with a `source` field are from [Tatoeba](https://tatoeba.org/en/downloads). Tatoeba uses [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/) by default, with some sentences released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Each `source` identifies the original sentence and contributor. This project adds the hiragana readings and Traditional Chinese translations.
+Vocabulary examples with a `source` field are from [Tatoeba](https://tatoeba.org/en/downloads). Tatoeba uses [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/) by default, with some sentences released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The [N3](data/n3_vocab.json), [N4](data/n4_vocab.json), and [N5](data/n5_vocab.json) datasets list each contributor in `source.author`. The original sentence is available at `https://tatoeba.org/en/sentences/show/<id>` using `source.id`. This project adds the hiragana readings and Traditional Chinese translations.
 
 ## SM-2 Algorithm
 
