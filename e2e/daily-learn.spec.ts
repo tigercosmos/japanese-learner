@@ -45,9 +45,19 @@ test.describe("Daily learn (主動學習)", () => {
 
     await expect(page.getByText("1 / 8")).toBeVisible();
     await expect(page.getByText("例句", { exact: true })).toHaveCount(0);
-    for (let i = 0; i < 8; i++) {
-      await page.getByRole("button", { name: /下一張|完成/ }).click();
+    const next = page.getByRole("button", { name: /下一張|完成/ });
+    for (let i = 0; i < 5; i++) {
+      await next.click();
     }
+    await expect(page.getByTestId("round-label")).toContainText("文法");
+    await expect(page.locator("ruby rt")).toHaveText(["ほん", "よ"], { timeout: 15_000 });
+
+    await next.click();
+    await next.click();
+    await expect(page.getByRole("button", { name: "播放發音：あの方は", exact: true })).toBeVisible();
+    await expect(page.locator("ruby rt")).toHaveText(["かた", "かた", "せんせい"]);
+
+    await next.click();
     await expect(page.getByText("第 1 輪看完了！")).toBeVisible();
 
     // Home reflects today's new cards

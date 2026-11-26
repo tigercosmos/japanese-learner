@@ -154,7 +154,7 @@ export default function DailyLearnRoundPage() {
       <ProgressBar current={index + 1} total={total} />
 
       <div key={index} className="slide-in">
-        <LearnCard item={current.item} category={isVocab ? "vocabulary" : "grammar"} />
+        <LearnCard item={current.item} category={isVocab ? "vocabulary" : "grammar"} alwaysShowFurigana />
       </div>
 
       <div className="flex gap-3 mt-6">

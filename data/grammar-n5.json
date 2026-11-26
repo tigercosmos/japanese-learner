@@ -62,6 +62,7 @@
     {
       "id": "grammar-n5-004",
       "japanese": "の代替が的用法",
+      "annotated_japanese": "の代替が的用法",
       "simple_chinese": "名詞—主詞轉換",
       "full_explanation": "名詞＋格助詞ノ＋連體修飾語＋名詞",
       "examples": [
@@ -254,6 +255,7 @@
     {
       "id": "grammar-n5-013",
       "japanese": "て的用法",
+      "annotated_japanese": "て的用法",
       "simple_chinese": "動詞中止形",
       "full_explanation": "動詞連用形＋接續助詞テ動詞連用形加上接續助詞テ就是動詞中止形（て形）的用法。根據不同用法有不同意思，大致可分為四種，連續敘述、相對敘述、原因理由、方法手段。",
       "examples": [
@@ -562,6 +564,7 @@
     {
       "id": "grammar-n5-027",
       "japanese": "てから／た後で",
+      "annotated_japanese": "てから／た{後|あと}で",
       "simple_chinese": "表現篇",
       "full_explanation": "「VてからY」表示完成V之後再做Y，較強調先後順序或動作緊接發生。「Vた＋後で／Nの＋後で」也表示「之後」，但前後動作之間可以隔一段時間或插入其他事情。",
       "examples": [
@@ -606,6 +609,7 @@
     {
       "id": "grammar-n5-029",
       "japanese": "動詞連體修飾／たりたりする",
+      "annotated_japanese": "動詞連體修飾／たりたりする",
       "simple_chinese": "表現篇",
       "full_explanation": "「V連體形＋N」表示用動詞子句修飾名詞，如「分かる人」「寝ている猫」。「Vたり、Vたりする」用動詞た形去掉「た／だ」後接「たり／だり」，列舉若干代表性動作，暗示還可能做其他事；「たり」可以出現一次或多次。",
       "examples": [

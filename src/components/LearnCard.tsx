@@ -1,12 +1,14 @@
 import type { VocabItem, GrammarItem, DataItem, Category, ExampleSentence } from "../types";
 import { isVocabItem } from "../types";
-import { toSpeechText } from "../lib/grammar";
+import { parseGrammarSentence, toSpeechText } from "../lib/grammar";
+import Furigana from "./Furigana";
 import GrammarHighlight from "./GrammarHighlight";
 import SpeakButton from "./SpeakButton";
 
 interface LearnCardProps {
   item: DataItem;
   category: Category;
+  alwaysShowFurigana?: boolean;
 }
 
 function LearnExamples({ examples, alwaysShowFurigana }: {
@@ -78,13 +80,30 @@ function VocabLearnCard({ item }: { item: VocabItem }) {
   );
 }
 
-function GrammarLearnCard({ item }: { item: GrammarItem }) {
+function GrammarPattern({ item }: { item: GrammarItem }) {
+  const annotated = item.annotated_japanese;
+  // A custom copy may have changed its pattern since the readings were added.
+  if (!annotated || toSpeechText(annotated) !== item.japanese) {
+    return <Furigana text={item.japanese} alwaysShow />;
+  }
+
+  return parseGrammarSentence(annotated).map(({ text, reading }, index) =>
+    reading ? <Furigana key={index} text={text} reading={reading} alwaysShow /> : text,
+  );
+}
+
+function GrammarLearnCard({ item, alwaysShowFurigana }: {
+  item: GrammarItem;
+  alwaysShowFurigana?: boolean;
+}) {
   return (
     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-6 space-y-4">
       {/* Grammar pattern */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-1.5">
-          <div className="text-3xl font-bold text-gray-900 dark:text-gray-50">{item.japanese}</div>
+          <div className="text-3xl font-bold text-gray-900 dark:text-gray-50">
+            {alwaysShowFurigana ? <GrammarPattern item={item} /> : item.japanese}
+          </div>
           <SpeakButton text={item.japanese} label={item.japanese} />
         </div>
       </div>
@@ -104,14 +123,14 @@ function GrammarLearnCard({ item }: { item: GrammarItem }) {
         </>
       )}
 
-      <LearnExamples examples={item.examples} />
+      <LearnExamples examples={item.examples} alwaysShowFurigana={alwaysShowFurigana} />
     </div>
   );
 }
 
-export default function LearnCard({ item, category }: LearnCardProps) {
+export default function LearnCard({ item, category, alwaysShowFurigana }: LearnCardProps) {
   if (category === "vocabulary" || (category === "mix" && isVocabItem(item))) {
     return <VocabLearnCard item={item as VocabItem} />;
   }
-  return <GrammarLearnCard item={item as GrammarItem} />;
+  return <GrammarLearnCard item={item as GrammarItem} alwaysShowFurigana={alwaysShowFurigana} />;
 }

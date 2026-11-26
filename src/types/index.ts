@@ -20,6 +20,8 @@ export interface ExampleSentence {
 export interface GrammarItem {
   id: string;
   japanese: string;
+  /** Pattern with explicit {kanji|reading} annotations and plain explanatory text. */
+  annotated_japanese?: string;
   simple_chinese: string;
   full_explanation: string;
   examples: ExampleSentence[];
